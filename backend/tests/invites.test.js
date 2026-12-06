@@ -272,6 +272,16 @@ describe('GET /api/invites/lookup (public)', () => {
     expect(response.body.party.info_text).toBe('Dress code: white');
   });
 
+  it('includes the party-wide salutation', async () => {
+    const party = await insertParty({ slug: 'salutation-lookup', salutation: 'Moin' });
+    const invite = await insertInvite({ partyId: party.id, invite_code: 'SALU1234' });
+
+    const response = await request(app).get('/api/invites/lookup').query({ code: invite.invite_code });
+
+    expect(response.status).toBe(200);
+    expect(response.body.party.salutation).toBe('Moin');
+  });
+
   it('includes additional guests', async () => {
     const party = await insertParty({ slug: 'group-lookup' });
     const invite = await insertInvite({ partyId: party.id, invite_code: 'GRUP1234', guest_name: 'Alice' });

@@ -12,7 +12,7 @@ const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const PARTY_COLUMNS = `id, name, slug, event_date, accept_label, decline_label,
-  info_text, created_at, updated_at`;
+  info_text, salutation, created_at, updated_at`;
 
 // Mirrors the column defaults in migrations/*_create-parties.js. Applied in
 // JS (rather than relying on the DB's DEFAULT) because "DEFAULT" is only
@@ -26,6 +26,14 @@ function normalizeInfoText(value) {
   if (value === undefined || value === null) return null;
   const text = String(value);
   return text.trim() ? text : null;
+}
+
+// Single-line, so surrounding whitespace is trimmed; blank becomes NULL, in
+// which case the guest page falls back to its localized "Hello".
+function normalizeSalutation(value) {
+  if (value === undefined || value === null) return null;
+  const text = String(value).trim();
+  return text || null;
 }
 
 function isValidPartyInput({ name, slug, event_date: eventDate }) {
@@ -92,6 +100,7 @@ router.get('/parties/:id/preview', requireAuth, async (req, res) => {
       accept_label: party.accept_label,
       decline_label: party.decline_label,
       info_text: party.info_text,
+      salutation: party.salutation,
     },
   });
 });
@@ -105,8 +114,9 @@ router.post('/parties', requireAuth, blockInDemoMode, async (req, res) => {
 
   try {
     const { rows } = await pool.query(
-      `INSERT INTO parties (name, slug, event_date, accept_label, decline_label, info_text)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO parties (name, slug, event_date, accept_label, decline_label, info_text,
+                            salutation)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING ${PARTY_COLUMNS}`,
       [
         body.name,
@@ -115,6 +125,7 @@ router.post('/parties', requireAuth, blockInDemoMode, async (req, res) => {
         body.accept_label ?? DEFAULT_ACCEPT_LABEL,
         body.decline_label ?? DEFAULT_DECLINE_LABEL,
         normalizeInfoText(body.info_text),
+        normalizeSalutation(body.salutation),
       ],
     );
     return res.status(201).json(rows[0]);
@@ -145,8 +156,10 @@ router.put('/parties/:id', requireAuth, blockInDemoMode, async (req, res) => {
            -- COALESCE can't tell "omitted" from "emptied" - $7 flags
            -- whether the field was sent at all.
            info_text = CASE WHEN $7::boolean THEN $6 ELSE info_text END,
+           -- Same "omitted vs. emptied" handling as info_text.
+           salutation = CASE WHEN $9::boolean THEN $8 ELSE salutation END,
            updated_at = now()
-       WHERE id = $8
+       WHERE id = $10
        RETURNING ${PARTY_COLUMNS}`,
       [
         body.name,
@@ -156,6 +169,8 @@ router.put('/parties/:id', requireAuth, blockInDemoMode, async (req, res) => {
         body.decline_label ?? null,
         normalizeInfoText(body.info_text),
         body.info_text !== undefined,
+        normalizeSalutation(body.salutation),
+        body.salutation !== undefined,
         req.params.id,
       ],
     );

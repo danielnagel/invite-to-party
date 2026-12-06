@@ -29,6 +29,7 @@ function emptyForm() {
     accept_label: t('partyForm.defaultAcceptLabel'),
     decline_label: t('partyForm.defaultDeclineLabel'),
     info_text: '',
+    salutation: '',
   };
 }
 
@@ -73,6 +74,12 @@ function handleSubmit() {
       :label="t('partyForm.eventDate')"
       type="date"
       required
+    />
+    <FormField
+      id="salutation"
+      v-model="form.salutation"
+      :label="t('partyForm.salutation')"
+      :hint="t('partyForm.salutationHint')"
     />
     <FormField
       id="info_text"

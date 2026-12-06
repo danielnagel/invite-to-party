@@ -71,6 +71,8 @@
     "slug": "Slug",
     "slugHint": "Eigene URL, z. B. 'hochzeit'. Nur Kleinbuchstaben, Ziffern und Bindestriche.",
     "eventDate": "Datum der Feier",
+    "salutation": "Begrüßung",
+    "salutationHint": "Ersetzt das \"Hallo\" vor dem Namen für alle Gäste, z. B. \"Moin\" oder \"Liebe\". Leer lassen für \"Hallo\".",
     "infoText": "Infos für alle Gäste",
     "infoTextHint": "Wird jedem Gast auf seiner Einladung angezeigt, z. B. Ablauf, Anfahrt oder Dresscode.",
     "acceptLabel": "Zusage-Beschriftung",

@@ -29,6 +29,7 @@ const DEMO_PARTIES = [
     accept_label: "I'll be there!",
     decline_label: "Can't make it",
     info_text: 'Doors open at 7 pm, food from 8 pm.\nBring a jacket - it gets windy up there!',
+    salutation: 'Hey',
     images: ['party-1.png', 'party-2.png'],
     invites: [
       { guest_name: 'Alice Anderson', greeting_text: 'So glad you can join us!', status: 'pending' },
@@ -78,8 +79,9 @@ async function seedImage(partyId, assetFilename) {
 
 async function seedParty(party) {
   const { rows } = await pool.query(
-    `INSERT INTO parties (name, slug, event_date, accept_label, decline_label, info_text)
-     VALUES ($1, $2, $3, $4, $5, $6)
+    `INSERT INTO parties (name, slug, event_date, accept_label, decline_label, info_text,
+                          salutation)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
      RETURNING id`,
     [
       party.name,
@@ -88,6 +90,7 @@ async function seedParty(party) {
       party.accept_label,
       party.decline_label,
       party.info_text ?? null,
+      party.salutation ?? null,
     ],
   );
   const partyId = rows[0].id;

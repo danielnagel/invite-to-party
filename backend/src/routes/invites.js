@@ -202,6 +202,7 @@ async function fetchGuestPayload(column, value) {
     `SELECT i.id, i.invite_code, i.guest_name, i.greeting_text, i.status,
             p.id AS party_id, p.name AS party_name, p.slug AS party_slug,
             p.event_date, p.accept_label, p.decline_label, p.info_text,
+            p.salutation,
             (p.event_date < CURRENT_DATE) AS expired
      FROM invites i
      JOIN parties p ON p.id = i.party_id
@@ -232,6 +233,7 @@ async function fetchGuestPayload(column, value) {
       accept_label: row.accept_label,
       decline_label: row.decline_label,
       info_text: row.info_text,
+      salutation: row.salutation,
     },
   };
 }

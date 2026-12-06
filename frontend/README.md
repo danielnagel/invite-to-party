@@ -44,7 +44,8 @@ on port 3000 (`npm run dev --workspace=backend`).
   that auto-submits when `?invite-code=` is present, and otherwise lets the
   guest type one in. Checks that the resolved party's slug matches the URL,
   rejecting codes that belong to a different party.
-- **`views/GuestView.vue`** – greets the guest, shows the optional
+- **`views/GuestView.vue`** – greets the guest (with the party's own
+  salutation instead of "Hello", if set), shows the optional
   greeting text, the party-wide info text (same for every guest, always
   visible - also after expiry), accept/decline buttons with the party's own labels,
   resubmittable until the party's `event_date` passes, after which a plain
@@ -65,7 +66,7 @@ on port 3000 (`npm run dev --workspace=backend`).
   the neutral color if the party (or, for a host, all of their parties) has
   no uploaded images.
 - **`components/PartyForm.vue`** – name, slug, event date, party-wide
-  info text for all guests, RSVP labels;
+  info text and salutation for all guests, RSVP labels;
   reused for both create and edit.
 - **`components/ImageGallery.vue`** – thumbnail grid with per-image delete
   and a file input for upload; self-contained (fetches/refetches its own

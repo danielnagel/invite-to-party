@@ -23,6 +23,14 @@ const greetingName = computed(() => {
   return new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(names);
 });
 
+// A party-wide salutation (e.g. "Moin") replaces only the localized
+// "Hello"; the name part works the same either way.
+const heading = computed(() => {
+  const salutation = guestSession.party.salutation?.trim();
+  if (!salutation) return t('guest.hello', { name: greetingName.value });
+  return `${salutation} ${greetingName.value}`;
+});
+
 async function respond(status) {
   errorMessage.value = '';
   isSubmitting.value = true;
@@ -57,7 +65,7 @@ async function respondGuest(guestId, status) {
     <div class="w-full max-w-md bg-black/80 backdrop-blur-sm rounded-lg p-6 flex flex-col gap-6">
       <div>
         <h1 class="text-2xl font-semibold">
-          {{ t('guest.hello', { name: greetingName }) }}
+          {{ heading }}
         </h1>
         <p
           v-if="guestSession.greetingText"

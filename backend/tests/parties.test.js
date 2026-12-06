@@ -68,6 +68,33 @@ describe('POST /api/parties', () => {
     expect(withoutInfo.body.info_text).toBeNull();
   });
 
+  it('stores the optional salutation trimmed, null when omitted or blank', async () => {
+    const { agent } = await createAndLoginHost();
+
+    const withSalutation = await agent.post('/api/parties').send({
+      name: 'Wedding',
+      slug: 'wedding-salutation',
+      event_date: '2099-06-01',
+      salutation: '  Moin ',
+    });
+    const blank = await agent.post('/api/parties').send({
+      name: 'BBQ',
+      slug: 'bbq-blank-salutation',
+      event_date: '2099-06-01',
+      salutation: '   ',
+    });
+    const omitted = await agent.post('/api/parties').send({
+      name: 'Picnic',
+      slug: 'picnic-no-salutation',
+      event_date: '2099-06-01',
+    });
+
+    expect(withSalutation.status).toBe(201);
+    expect(withSalutation.body.salutation).toBe('Moin');
+    expect(blank.body.salutation).toBeNull();
+    expect(omitted.body.salutation).toBeNull();
+  });
+
   it('rejects a missing name', async () => {
     const { agent } = await createAndLoginHost();
 
@@ -140,6 +167,21 @@ describe('GET /api/parties', () => {
 });
 
 describe('GET /api/parties/:id', () => {
+  it('keeps the salutation when omitted, but clears it when sent empty', async () => {
+    const { agent } = await createAndLoginHost();
+    const party = await insertParty({ slug: 'salutation-party', salutation: 'Moin' });
+    const base = { name: 'Name', slug: 'salutation-party', event_date: '2099-07-01' };
+
+    const omitted = await agent.put(`/api/parties/${party.id}`).send(base);
+    expect(omitted.body.salutation).toBe('Moin');
+
+    const updated = await agent.put(`/api/parties/${party.id}`).send({ ...base, salutation: 'Servus' });
+    expect(updated.body.salutation).toBe('Servus');
+
+    const cleared = await agent.put(`/api/parties/${party.id}`).send({ ...base, salutation: '' });
+    expect(cleared.body.salutation).toBeNull();
+  });
+
   it('returns 404 for an unknown party', async () => {
     const { agent } = await createAndLoginHost();
 
@@ -175,6 +217,15 @@ describe('GET /api/parties/:id/preview', () => {
     const response = await agent.get(`/api/parties/${party.id}/preview`);
 
     expect(response.body.party.info_text).toBe('Doors open at 7 pm');
+  });
+
+  it('includes the party-wide salutation', async () => {
+    const { agent } = await createAndLoginHost();
+    const party = await insertParty({ salutation: 'Moin' });
+
+    const response = await agent.get(`/api/parties/${party.id}/preview`);
+
+    expect(response.body.party.salutation).toBe('Moin');
   });
 
   it('flags a past event as expired', async () => {

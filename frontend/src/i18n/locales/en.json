@@ -71,6 +71,8 @@
     "slug": "Slug",
     "slugHint": "Vanity URL, e.g. 'wedding'. Lowercase letters, digits and hyphens only.",
     "eventDate": "Event date",
+    "salutation": "Salutation",
+    "salutationHint": "Replaces the \"Hello\" in front of the name for all guests, e.g. \"Hi\" or \"Dear\". Leave empty for \"Hello\".",
     "infoText": "Info for all guests",
     "infoTextHint": "Shown to every guest on their invite, e.g. schedule, directions or dress code.",
     "acceptLabel": "Accept label",

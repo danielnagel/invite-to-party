@@ -52,6 +52,36 @@ describe('GuestView', () => {
     expect(screen.getByText('So happy you can join us!')).toBeInTheDocument();
   });
 
+  it('replaces "Hello" with the party-wide salutation when set', () => {
+    const store = seedGuestSession();
+    store.party = { ...store.party, salutation: 'Moin' };
+    render(GuestView, { global: { plugins: [i18n] } });
+
+    expect(screen.getByText('Moin Anna')).toBeInTheDocument();
+    expect(screen.queryByText('Hello Anna')).not.toBeInTheDocument();
+  });
+
+  it('greets a group invite with the party-wide salutation', () => {
+    const store = seedGuestSession({
+      guests: [
+        { id: 'g1', name: 'Bob', status: 'pending' },
+        { id: 'g2', name: 'Carol', status: 'pending' },
+      ],
+    });
+    store.party = { ...store.party, salutation: 'Dear' };
+    render(GuestView, { global: { plugins: [i18n] } });
+
+    expect(screen.getByText('Dear Anna, Bob, and Carol')).toBeInTheDocument();
+  });
+
+  it('keeps the default "Hello" when the salutation is blank', () => {
+    const store = seedGuestSession();
+    store.party = { ...store.party, salutation: '   ' };
+    render(GuestView, { global: { plugins: [i18n] } });
+
+    expect(screen.getByText('Hello Anna')).toBeInTheDocument();
+  });
+
   it('shows the party-wide info text when the party has one', () => {
     const store = seedGuestSession();
     store.party = { ...store.party, info_text: 'Doors open at 7 pm' };

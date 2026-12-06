@@ -99,7 +99,7 @@ access until the token expires (12h).
 | `PUT` | `/api/parties/:id` | Update a party (same required fields as create; omitted optional labels/`info_text`/`salutation` keep their current value; `info_text`/`salutation` sent as `""`/`null` clears it). |
 | `DELETE` | `/api/parties/:id` | Delete a party (cascades to its images/invites; uploaded files are removed from disk too). |
 | `GET` | `/api/parties/:id/images` | List uploaded images for a party. |
-| `POST` | `/api/parties/:id/images` | Upload an image (multipart field `image`; `image/jpeg`, `image/png`, `image/webp`, `image/gif`; max 8 MB). Stored at `UPLOADS_DIR/parties/<id>/<uuid>.<ext>`. |
+| `POST` | `/api/parties/:id/images` | Upload an image (multipart field `image`; `image/jpeg`, `image/png`, `image/webp`, `image/gif`; max 20 MB). Stored at `UPLOADS_DIR/parties/<id>/<uuid>.<ext>`. |
 | `DELETE` | `/api/parties/:id/images/:imageId` | Delete an uploaded image (DB row + file on disk). |
 
 ### Invites (`src/routes/invites.js`)

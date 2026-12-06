@@ -127,6 +127,8 @@
     "errorLoad": "Bilder konnten nicht geladen werden.",
     "errorUpload": "Das Bild konnte nicht hochgeladen werden.",
     "errorDelete": "Das Bild konnte nicht gelöscht werden.",
+    "uploadHint": "JPG, PNG, WebP oder GIF, max. 20 MB.",
+    "errorTooLarge": "Das Bild ist zu groß (max. 20 MB).",
     "uploading": "Wird hochgeladen...",
     "uploaded": "Bild hochgeladen.",
     "deleted": "Bild gelöscht."

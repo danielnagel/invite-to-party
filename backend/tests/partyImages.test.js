@@ -2,6 +2,7 @@ import { beforeEach, afterAll, afterEach, describe, expect, it } from 'vitest';
 import path from 'node:path';
 import { resetDb, closeDb, insertParty } from './helpers/db.js';
 import { createAndLoginHost } from './helpers/auth.js';
+import { MAX_FILE_SIZE_BYTES } from '../src/lib/uploads.js';
 
 const FIXTURE_IMAGE = path.resolve(import.meta.dirname, '../assets/demo-images/party-1.png');
 const ORIGINAL_MODE = process.env.MODE;
@@ -39,6 +40,28 @@ describe('POST /api/parties/:id/images', () => {
     const response = await agent
       .post(`/api/parties/${party.id}/images`)
       .attach('image', Buffer.from('not an image'), { filename: 'notes.txt', contentType: 'text/plain' });
+
+    expect(response.status).toBe(400);
+  });
+
+  it('accepts images well above the former 8 MB limit', async () => {
+    const { agent } = await createAndLoginHost();
+    const party = await insertParty();
+
+    const response = await agent
+      .post(`/api/parties/${party.id}/images`)
+      .attach('image', Buffer.alloc(15 * 1024 * 1024), { filename: 'big.png', contentType: 'image/png' });
+
+    expect(response.status).toBe(201);
+  });
+
+  it('rejects an image over 20 MB', async () => {
+    const { agent } = await createAndLoginHost();
+    const party = await insertParty();
+
+    const response = await agent
+      .post(`/api/parties/${party.id}/images`)
+      .attach('image', Buffer.alloc(MAX_FILE_SIZE_BYTES + 1), { filename: 'huge.png', contentType: 'image/png' });
 
     expect(response.status).toBe(400);
   });

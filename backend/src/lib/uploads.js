@@ -15,7 +15,10 @@ const MIME_EXTENSIONS = {
   'image/gif': 'gif',
 };
 
-const MAX_FILE_SIZE_BYTES = 8 * 1024 * 1024;
+// Keep in sync with client_max_body_size in frontend/nginx.conf (which adds
+// headroom for the multipart overhead) and MAX_UPLOAD_BYTES in
+// frontend/src/components/ImageGallery.vue.
+export const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024;
 
 const storage = multer.diskStorage({
   destination(req, file, cb) {

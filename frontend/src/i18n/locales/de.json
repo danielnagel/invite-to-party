@@ -122,15 +122,17 @@
   "imageGallery": {
     "title": "Hintergrundbilder",
     "empty": "Noch keine Bilder hochgeladen - stattdessen wird die neutrale Hintergrundfarbe verwendet.",
-    "uploadImage": "Bild hochladen",
+    "uploadImage": "Bilder hochladen",
     "deleteImage": "Bild löschen",
     "errorLoad": "Bilder konnten nicht geladen werden.",
-    "errorUpload": "Das Bild konnte nicht hochgeladen werden.",
+    "errorUpload": "Das Bild konnte nicht hochgeladen werden. | Die Bilder konnten nicht hochgeladen werden.",
     "errorDelete": "Das Bild konnte nicht gelöscht werden.",
-    "uploadHint": "JPG, PNG, WebP oder GIF, max. 20 MB.",
-    "errorTooLarge": "Das Bild ist zu groß (max. 20 MB).",
+    "uploadHint": "JPG, PNG, WebP oder GIF, max. 20 MB pro Bild. Mehrere Bilder können gleichzeitig ausgewählt werden.",
+    "errorTooLarge": "Das Bild ist zu groß (max. 20 MB). | {count} Bilder sind zu groß (max. 20 MB) und wurden übersprungen.",
     "uploading": "Wird hochgeladen...",
-    "uploaded": "Bild hochgeladen.",
+    "uploadingProgress": "Lade {current}/{total} hoch...",
+    "uploaded": "Bild hochgeladen. | {count} Bilder hochgeladen.",
+    "uploadedPartial": "{uploaded} von {total} Bildern hochgeladen, der Rest ist fehlgeschlagen.",
     "deleted": "Bild gelöscht."
   },
   "toast": {

@@ -69,8 +69,8 @@ on port 3000 (`npm run dev --workspace=backend`).
   info text and salutation for all guests, RSVP labels;
   reused for both create and edit.
 - **`components/ImageGallery.vue`** – thumbnail grid with per-image delete
-  and a file input for upload; self-contained (fetches/refetches its own
-  party's images).
+  and a multi-file input for upload (one request per image);
+  self-contained (fetches/refetches its own party's images).
 - **`components/InviteForm.vue`** / **`components/InviteTable.vue`** – add
   or edit a guest invite (name, greeting text, additional named guests) and
   list all of a party's invites with their live status.

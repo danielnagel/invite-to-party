@@ -122,15 +122,17 @@
   "imageGallery": {
     "title": "Background images",
     "empty": "No images uploaded yet - the neutral background color is used instead.",
-    "uploadImage": "Upload image",
+    "uploadImage": "Upload images",
     "deleteImage": "Delete image",
     "errorLoad": "Could not load images.",
-    "errorUpload": "Could not upload the image.",
+    "errorUpload": "Could not upload the image. | Could not upload the images.",
     "errorDelete": "Could not delete the image.",
-    "uploadHint": "JPG, PNG, WebP or GIF, max. 20 MB.",
-    "errorTooLarge": "The image is too large (max. 20 MB).",
+    "uploadHint": "JPG, PNG, WebP or GIF, max. 20 MB per image. Several images can be selected at once.",
+    "errorTooLarge": "The image is too large (max. 20 MB). | {count} images are too large (max. 20 MB) and were skipped.",
     "uploading": "Uploading...",
-    "uploaded": "Image uploaded.",
+    "uploadingProgress": "Uploading {current}/{total}...",
+    "uploaded": "Image uploaded. | {count} images uploaded.",
+    "uploadedPartial": "{uploaded} of {total} images uploaded, the rest failed.",
     "deleted": "Image deleted."
   },
   "toast": {

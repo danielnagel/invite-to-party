@@ -23,6 +23,7 @@ const toast = useToastStore();
 const images = ref([]);
 const errorMessage = ref('');
 const isUploading = ref(false);
+const uploadProgress = ref({ current: 0, total: 0 });
 const deletingImageId = ref(null);
 const fileInput = ref(null);
 
@@ -34,28 +35,54 @@ async function loadImages() {
   }
 }
 
-async function handleFileChange(event) {
-  const file = event.target.files?.[0];
-  if (!file) return;
+function resetFileInput() {
+  if (fileInput.value) fileInput.value.value = '';
+}
 
-  if (file.size > MAX_UPLOAD_BYTES) {
-    toast.error(t('imageGallery.errorTooLarge'));
-    if (fileInput.value) fileInput.value.value = '';
+async function handleFileChange(event) {
+  const files = Array.from(event.target.files ?? []);
+  if (files.length === 0) return;
+
+  const tooLarge = files.filter((file) => file.size > MAX_UPLOAD_BYTES);
+  const toUpload = files.filter((file) => file.size <= MAX_UPLOAD_BYTES);
+  if (tooLarge.length > 0) {
+    toast.error(t('imageGallery.errorTooLarge', tooLarge.length));
+  }
+  if (toUpload.length === 0) {
+    resetFileInput();
     return;
   }
 
+  // One request per file instead of a single multi-file request: keeps the
+  // per-request size limits (nginx client_max_body_size, multer) unchanged
+  // and lets the remaining images succeed if one of them fails.
   isUploading.value = true;
+  uploadProgress.value = { current: 0, total: toUpload.length };
+  let uploadedCount = 0;
   try {
-    const formData = new FormData();
-    formData.append('image', file);
-    await apiClient.post(`/parties/${props.partyId}/images`, formData);
-    toast.success(t('imageGallery.uploaded'));
-    await loadImages();
-  } catch {
-    toast.error(t('imageGallery.errorUpload'));
+    for (const file of toUpload) {
+      uploadProgress.value = { ...uploadProgress.value, current: uploadProgress.value.current + 1 };
+      try {
+        const formData = new FormData();
+        formData.append('image', file);
+        await apiClient.post(`/parties/${props.partyId}/images`, formData);
+        uploadedCount += 1;
+      } catch {
+        // Counted below; the remaining files are still uploaded.
+      }
+    }
+
+    if (uploadedCount === toUpload.length) {
+      toast.success(t('imageGallery.uploaded', uploadedCount));
+    } else if (uploadedCount === 0) {
+      toast.error(t('imageGallery.errorUpload', toUpload.length));
+    } else {
+      toast.error(t('imageGallery.uploadedPartial', { uploaded: uploadedCount, total: toUpload.length }));
+    }
+    if (uploadedCount > 0) await loadImages();
   } finally {
     isUploading.value = false;
-    if (fileInput.value) fileInput.value.value = '';
+    resetFileInput();
   }
 }
 
@@ -131,6 +158,7 @@ onMounted(loadImages);
       <input
         ref="fileInput"
         type="file"
+        multiple
         accept="image/jpeg,image/png,image/webp,image/gif"
         class="hidden"
         data-testid="image-upload-input"
@@ -152,7 +180,15 @@ onMounted(loadImages);
           v-else
           class="w-4 h-4"
         />
-        {{ isUploading ? t('imageGallery.uploading') : t('imageGallery.uploadImage') }}
+        <template v-if="!isUploading">
+          {{ t('imageGallery.uploadImage') }}
+        </template>
+        <template v-else-if="uploadProgress.total > 1">
+          {{ t('imageGallery.uploadingProgress', uploadProgress) }}
+        </template>
+        <template v-else>
+          {{ t('imageGallery.uploading') }}
+        </template>
       </button>
       <p class="text-primary/70 text-sm">
         {{ t('imageGallery.uploadHint') }}
